@@ -1,0 +1,34 @@
+# 服务器相关配置
+server:
+  port: 8080
+  servlet:
+    context-path: /nepm
+#日志输出级别
+logging:
+  level:
+    #org.springframework: debug
+    com.neusoft.nepm.mapper: debug
+#数据源的配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/nepm?useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8
+    username: ${NEPM_DB_USERNAME:root}
+    # 本地开发用环境变量注入，不要把真实密码提交到仓库
+    password: ${NEPM_DB_PASSWORD:}
+  #Swagger
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+#MP的设置
+mybatis-plus:
+  mapper-locations: classpath:com/neusoft/nepm/mapper/*.xml
+  type-aliases-package: com.neusoft.nepm.po
+#Ai智能体
+ai:
+  doubao:
+    # 豆包/火山方舟密钥通过环境变量注入：DOUBAO_API_KEY、DOUBAO_RESOURCE_ID
+    api-key: ${DOUBAO_API_KEY:}
+    resource-id: ${DOUBAO_RESOURCE_ID:}
+    url: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+    model-name: doubao-seed-2-0-mini-260428
