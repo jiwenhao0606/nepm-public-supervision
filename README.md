@@ -67,14 +67,33 @@ flowchart LR
 
 ## 快速开始
 
-### 1. 初始化数据库
+### 方式一：Docker 一键启动（推荐）
 
 ```bash
-mysql -u root -p -e "CREATE DATABASE nep DEFAULT CHARSET utf8mb4;"
-mysql -u root -p nep < nep-sql/nep.sql
+docker compose up -d --build
 ```
 
-### 2. 启动后端
+首次构建约 5–10 分钟（拉取 Maven 依赖与 npm 包），完成后直接访问：
+
+| 端 | 地址 |
+|---|---|
+| 公众监督员端 | http://localhost:8081 |
+| 管理员端 | http://localhost:8082 |
+| 网格员端 | http://localhost:8083 |
+| 后端接口 | http://localhost:8080/nepm |
+
+数据库表结构与初始数据由容器首次启动时自动导入，无需手工建库。
+
+### 方式二：本地手动启动
+
+#### 1. 初始化数据库
+
+```bash
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS nepm DEFAULT CHARSET utf8mb4;"
+mysql -u root -p nepm < nep-sql/nep.sql
+```
+
+#### 2. 启动后端
 
 数据库密码与 AI 密钥通过环境变量注入，仓库里不保存明文：
 
@@ -90,7 +109,7 @@ mvn spring-boot:run
 
 启动后接口地址为 `http://localhost:8080/nepm`，接口文档见 `http://localhost:8080/nepm/doc.html`。
 
-### 3. 启动三个前端
+#### 3. 启动三个前端
 
 ```bash
 cd nepweb/neps && npm install && npm run dev   # 8081
@@ -98,7 +117,7 @@ cd nepweb/nepg && npm install && npm run dev   # 8083
 cd nepweb/nepm && npm install && npm run dev   # 8082
 ```
 
-### 4. 初始账号
+### 初始账号
 
 | 角色 | 账号 | 密码 |
 |---|---|---|

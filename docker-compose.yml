@@ -1,0 +1,71 @@
+# 环保公众监督系统 —— 一键启动
+# 用法：docker compose up -d --build
+# 公众监督员端 http://localhost:8081
+# 管理员端     http://localhost:8082
+# 网格员端     http://localhost:8083
+# 后端         http://localhost:8080/nepm
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: nepm-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: nepm
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    volumes:
+      - ./nep-sql/nep.sql:/docker-entrypoint-initdb.d/01-nep.sql:ro
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  backend:
+    build: ./nepmserver
+    container_name: nepm-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nepm?useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8&useSSL=false&allowPublicKeyRetrieval=true
+      NEPM_DB_USERNAME: root
+      NEPM_DB_PASSWORD: root123456
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+
+  neps:
+    build: ./nepweb/neps
+    container_name: nepm-web-supervisor
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+  nepm:
+    build: ./nepweb/nepm
+    container_name: nepm-web-admin
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+
+  nepg:
+    build: ./nepweb/nepg
+    container_name: nepm-web-grid
+    ports:
+      - "8083:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
